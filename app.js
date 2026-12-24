@@ -106,12 +106,18 @@ function startHype() {
   hypeTimer = setInterval(showHype, 11500 + Math.floor(Math.random() * 5500));
 }
 
-// Entry gate + embedded music. Browsers require a real user gesture before audible playback.
+// Entry gate + local MP3 player. Browsers require a real user gesture before audible playback.
 const entryOverlay = $("#entry-overlay");
 const musicDock = $("#music-dock");
-const musicFrame = $("#music-frame");
+const partyAudio = $("#party-audio");
 const musicNowTitle = $("#music-now-title");
-const gsnEmbedUrl = "https://www.youtube-nocookie.com/embed/OcdZtfuSt_A?autoplay=1&controls=1&rel=0&playsinline=1";
+const musicStatus = $("#music-status");
+const gsnAudioUrl = "./assets/gsn.mp3";
+partyAudio.src = gsnAudioUrl;
+partyAudio.addEventListener("playing", () => { musicStatus.textContent = "СЕЙЧАС ИГРАЕТ · ГРОМКОСТЬ МОЖНО МЕНЯТЬ В ПЛЕЕРЕ"; });
+partyAudio.addEventListener("pause", () => { if (!partyAudio.ended) musicStatus.textContent = "ПАУЗА · НАЖМИ PLAY, ЧТОБЫ ПРОДОЛЖИТЬ"; });
+partyAudio.addEventListener("ended", () => { musicStatus.textContent = "ТРЕК ЗАКОНЧИЛСЯ"; });
+partyAudio.addEventListener("error", () => { musicStatus.textContent = "MP3 НЕ НАЙДЕН. Добавь файл assets/gsn.mp3 в папку проекта и перезалей сайт."; });
 const vrednoSearchUrl = "https://www.youtube.com/results?search_query=MADK1D+%D0%92%D1%80%D0%B5%D0%B4%D0%BD%D0%BE";
 let partyPhotoTimer = null;
 const partyPhotos = [
@@ -155,17 +161,22 @@ function startPartyVisuals() {
 }
 
 function stopMusic() {
-  musicFrame.src = "about:blank";
+  partyAudio.pause();
+  try { partyAudio.currentTime = 0; } catch (_) { /* metadata may not be loaded yet */ }
   musicDock.hidden = true;
-  $$("[data-track]").forEach((button) => button.classList.remove("is-playing"));
+  $$('[data-track]').forEach((button) => button.classList.remove("is-playing"));
 }
 
 function playTrack(track) {
   if (track === "gsn") {
     musicNowTitle.textContent = "ГСН — Я РОССИЙСКИЙ СПЕЦНАЗ";
-    musicFrame.src = gsnEmbedUrl;
     musicDock.hidden = false;
-    $$("[data-track]").forEach((button) => button.classList.toggle("is-playing", button.dataset.track === "gsn"));
+    $$('[data-track]').forEach((button) => button.classList.toggle("is-playing", button.dataset.track === "gsn"));
+    musicStatus.textContent = "ПОДКЛЮЧАЮ MP3…";
+    partyAudio.play().catch((error) => {
+      console.warn("MP3 не удалось запустить:", error);
+      musicStatus.textContent = "Не удалось запустить MP3. Проверь файл assets/gsn.mp3 и нажми PLAY в плеере.";
+    });
     return;
   }
   // No reliable official embeddable version of MADK1D's "Вредно" was confirmed.
@@ -173,20 +184,29 @@ function playTrack(track) {
   const opened = window.open(vrednoSearchUrl, "_blank");
   if (opened) opened.opener = null;
   musicNowTitle.textContent = "ВРЕДНО — MADK1D / ПОИСК";
-  $$("[data-track]").forEach((button) => button.classList.toggle("is-playing", button.dataset.track === "vredno"));
+  $$('[data-track]').forEach((button) => button.classList.toggle("is-playing", button.dataset.track === "vredno"));
   showHype();
   $("#hype-tag").textContent = "TRACK SEARCH";
   $("#hype-message").textContent = opened ? "ОТКРЫЛ ПОИСК ВРЕДНО — MADK1D В НОВОЙ ВКЛАДКЕ." : "БРАУЗЕР ЗАБЛОКИРОВАЛ ВКЛАДКУ — НАЖМИ НА ТРЕК ЕЩЁ РАЗ.";
 }
 
+function setDiscoMode(enabled) {
+  document.body.classList.toggle("disco-mode", enabled);
+  const toggle = $("#disco-toggle");
+  toggle.setAttribute("aria-pressed", String(enabled));
+  toggle.textContent = enabled ? "🪩 DISCO: ON" : "🪩 DISCO: OFF";
+}
+
 function enterParty(withMusic) {
   entryOverlay.hidden = true;
   document.body.classList.remove("party-locked");
+  setDiscoMode(true);
   startPartyVisuals();
   if (withMusic) playTrack("gsn");
 }
 
 document.body.classList.add("party-locked");
+$("#disco-toggle").addEventListener("click", () => setDiscoMode(!document.body.classList.contains("disco-mode")));
 $("#enter-party").addEventListener("click", () => enterParty(true));
 $("#enter-muted").addEventListener("click", () => enterParty(false));
 $$("[data-track]").forEach((button) => button.addEventListener("click", () => playTrack(button.dataset.track)));

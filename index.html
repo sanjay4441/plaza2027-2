@@ -15,6 +15,7 @@
 <body>
   <div class="noise" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
+  <div class="disco-lights" aria-hidden="true"></div>
 
   <div class="entry-overlay" id="entry-overlay" role="dialog" aria-modal="true" aria-labelledby="entry-title">
     <div class="entry-card">
@@ -37,6 +38,7 @@
     </a>
     <div class="topbar-right">
       <span class="live-pill"><i></i> EVENT LOADING</span>
+      <button class="disco-toggle" id="disco-toggle" type="button" aria-pressed="false">🪩 DISCO: OFF</button>
       <a class="top-cta" href="#survey">ЗАЛЕТЕТЬ <span>↗</span></a>
     </div>
   </header>
@@ -114,16 +116,16 @@
         <div class="music-copy">
           <span class="music-label"><i></i> SOUND ON, WORLD OFF</span>
           <h2>ЧТО СТАВИМ<br><em>НА РЕПИТ?</em></h2>
-          <p>Выбирай трек — встроенный плеер появится прямо на сайте. Для «ВРЕДНО» пока доступен переход к поиску: надёжную официальную встраиваемую запись не удалось подтвердить.</p>
+          <p>Для ГСН используется обычный MP3-плеер: без YouTube, входа и сторонних окон. Положи свой легально полученный файл в <code>assets/gsn.mp3</code> — и он будет играть прямо здесь.</p>
         </div>
         <div class="track-list">
           <button class="track" type="button" data-track="vredno">
             <span class="track-play">↗</span><span class="track-info"><b>ВРЕДНО</b><small>MADK1D · ОТКРЫТЬ ПОИСК</small></span><span class="track-tag">01</span><span class="track-arrow">↗</span>
           </button>
           <button class="track" type="button" data-track="gsn">
-            <span class="track-play">▶</span><span class="track-info"><b>Я РОССИЙСКИЙ СПЕЦНАЗ</b><small>ГСН · ВСТРОЕННЫЙ ПЛЕЕР</small></span><span class="track-tag">02</span><span class="track-arrow">✳</span>
+            <span class="track-play">▶</span><span class="track-info"><b>Я РОССИЙСКИЙ СПЕЦНАЗ</b><small>ГСН · ЛОКАЛЬНЫЙ MP3</small></span><span class="track-tag">02</span><span class="track-arrow">✳</span>
           </button>
-          <div class="track-hint">Нажми на «Войти на тусу» — «ГСН» запустится после твоего первого нажатия. Звук можно регулировать в самом плеере.</div>
+          <div class="track-hint">Файл для плеера: <b>assets/gsn.mp3</b>. Музыка стартует после нажатия на вход; громкость и пауза — в плеере ниже.</div>
         </div>
       </div>
     </section>
@@ -156,6 +158,9 @@
             <textarea id="guest-wishes" name="wishes" rows="3" maxlength="1000" placeholder="Например: проектор, караоке, настолки, побольше еды..."></textarea>
             <div class="field-label drinks-label">ЧТО БУДЕШЬ ПИТЬ? <small>МОЖНО ВЫБРАТЬ НЕСКОЛЬКО</small></div>
             <div class="choice-grid drink-grid">
+              <label class="choice-chip"><input type="checkbox" name="drinks" value="Водка"><span>🍸 Водка</span></label>
+              <label class="choice-chip"><input type="checkbox" name="drinks" value="Jägermeister"><span>🦌 Jägermeister</span></label>
+              <label class="choice-chip"><input type="checkbox" name="drinks" value="Nemiroff"><span>🥃 Nemiroff</span></label>
               <label class="choice-chip"><input type="checkbox" name="drinks" value="Шампанское"><span>🥂 Шампанское</span></label>
               <label class="choice-chip"><input type="checkbox" name="drinks" value="Коктейли"><span>🍹 Коктейли</span></label>
               <label class="choice-chip"><input type="checkbox" name="drinks" value="Пиво"><span>🍺 Пиво</span></label>
@@ -220,8 +225,9 @@
   </footer>
 
   <aside class="music-dock" id="music-dock" hidden aria-label="Музыкальный плеер">
-    <div class="music-dock-head"><div><small>NOW PLAYING</small><b id="music-now-title">ГСН — Я РОССИЙСКИЙ СПЕЦНАЗ</b></div><button class="dock-close" id="music-dock-close" type="button" aria-label="Свернуть плеер">×</button></div>
-    <div class="music-frame-wrap"><iframe id="music-frame" title="Музыкальный плеер PLAZA PARTY" src="" allow="autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="music-dock-head"><div><small>NOW PLAYING · LOCAL MP3</small><b id="music-now-title">ГСН — Я РОССИЙСКИЙ СПЕЦНАЗ</b></div><button class="dock-close" id="music-dock-close" type="button" aria-label="Свернуть плеер">×</button></div>
+    <audio id="party-audio" class="party-audio" controls preload="none" playsinline>Ваш браузер не поддерживает аудиоплеер.</audio>
+    <p class="music-status" id="music-status" role="status">Положи MP3-файл в папку assets под именем gsn.mp3.</p>
     <div class="music-dock-foot"><span>PLAZA PARTY SOUND SYSTEM</span><button id="music-stop" type="button">ОСТАНОВИТЬ</button></div>
   </aside>
 

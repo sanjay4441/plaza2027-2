@@ -329,7 +329,7 @@ h2 { font: clamp(54px, 7.5vw, 94px)/.93 var(--display); letter-spacing: -.025em;
 }
 
 
-/* Entry gate, embedded soundtrack and random party snapshots */
+/* Entry gate, local MP3 soundtrack and random party snapshots */
 body.party-locked { overflow: hidden; }
 .entry-overlay { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 42%, rgba(255,59,157,.25), transparent 44%), rgba(5,5,10,.96); backdrop-filter: blur(18px); }
 .entry-card { width: min(460px,100%); position: relative; overflow: hidden; padding: 34px 30px 28px; border: 1px solid rgba(255,255,255,.2); background: linear-gradient(145deg, #19131f, #09090d 72%); box-shadow: 10px 10px 0 var(--pink), 0 0 70px rgba(255,59,157,.16); text-align: center; }
@@ -351,8 +351,6 @@ body.party-locked { overflow: hidden; }
 .music-dock-head small { color: var(--acid); font-size: 7px; letter-spacing: .2em; font-weight: 900; }
 .music-dock-head b { color: #fff; font-size: 9px; letter-spacing: .04em; }
 .dock-close { border: 0; background: none; color: #aaa; font-size: 22px; cursor: pointer; }
-.music-frame-wrap { width: 100%; aspect-ratio: 16/9; background: #000; }
-.music-frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
 .music-dock-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 2px 0; color: #706b78; font-size: 6px; letter-spacing: .15em; font-weight: 900; }
 .music-dock-foot button { border: 1px solid #49434f; padding: 5px 7px; color: var(--pink); background: transparent; font-size: 7px; font-weight: 900; letter-spacing: .1em; cursor: pointer; }
 .track { width: 100%; background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: inherit; }
@@ -375,3 +373,34 @@ body.party-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .party-photo-pop, .party-photo-pop.leaving { animation: none; }
 }
+
+
+/* Smooth neon disco atmosphere: colorful motion without rapid seizure-triggering strobe. */
+.disco-lights { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .8s ease; }
+.disco-lights::before, .disco-lights::after { content: ""; position: absolute; width: 65vw; height: 65vw; max-width: 760px; max-height: 760px; border-radius: 50%; filter: blur(85px); opacity: .20; }
+.disco-lights::before { left: -20vw; top: -25vw; background: #ff238c; animation: discoBeamA 11s ease-in-out infinite alternate; }
+.disco-lights::after { right: -24vw; bottom: -30vw; background: #36d8ff; animation: discoBeamB 13s ease-in-out infinite alternate; }
+body.disco-mode .disco-lights { opacity: 1; }
+body.disco-mode::before { animation: discoBackdrop 14s ease-in-out infinite alternate; }
+body.disco-mode .hero-art { animation: discoPoster 5.5s ease-in-out infinite alternate; }
+body.disco-mode .brand-mark { animation: discoMark 3.8s ease-in-out infinite alternate; }
+body.disco-mode .button-primary { animation: discoButton 3.2s ease-in-out infinite alternate; }
+body.disco-mode .live-pill i, body.disco-mode .countdown-live i { animation: discoDot 2.4s ease-in-out infinite alternate; }
+body.disco-mode .note-card:nth-child(odd) { animation: discoCard 5s ease-in-out infinite alternate; }
+body.disco-mode .note-card:nth-child(even) { animation: discoCard 6s ease-in-out -2s infinite alternate; }
+.disco-toggle { border: 1px solid rgba(215,255,66,.45); color: var(--acid); background: rgba(215,255,66,.07); padding: 8px 10px; font-size: 8px; font-weight: 900; letter-spacing: .12em; cursor: pointer; }
+.disco-toggle[aria-pressed="true"] { color: #08080b; background: var(--acid); box-shadow: 0 0 18px rgba(215,255,66,.4); }
+.party-audio { width: 100%; display: block; min-height: 42px; accent-color: var(--pink); }
+.music-status { margin: 8px 2px 0; color: var(--acid); font-size: 8px; line-height: 1.5; letter-spacing: .04em; }
+.music-copy code { color: var(--acid); font-size: .9em; }
+@keyframes discoBeamA { 0% { transform: translate(0,0) scale(.85); filter: blur(85px) hue-rotate(0deg); } 50% { transform: translate(20vw,14vh) scale(1.05); filter: blur(100px) hue-rotate(80deg); } 100% { transform: translate(6vw,32vh) scale(.9); filter: blur(90px) hue-rotate(160deg); } }
+@keyframes discoBeamB { 0% { transform: translate(0,0) scale(1); filter: blur(90px) hue-rotate(0deg); } 50% { transform: translate(-18vw,-10vh) scale(.8); filter: blur(105px) hue-rotate(-90deg); } 100% { transform: translate(-8vw,-25vh) scale(1.1); filter: blur(85px) hue-rotate(-180deg); } }
+@keyframes discoBackdrop { 0% { background-color: #09090d; filter: hue-rotate(0deg); } 50% { background-color: #10091b; filter: hue-rotate(35deg); } 100% { background-color: #080d18; filter: hue-rotate(-35deg); } }
+@keyframes discoPoster { 0% { box-shadow: 12px 12px 0 rgba(112,220,255,.25), 0 0 22px rgba(255,59,157,.18); } 100% { box-shadow: 12px 12px 0 rgba(255,59,157,.32), 0 0 42px rgba(112,220,255,.36); } }
+@keyframes discoMark { 0% { box-shadow: 0 0 6px rgba(215,255,66,.2); transform: rotate(-5deg); } 100% { box-shadow: 0 0 24px rgba(215,255,66,.75); transform: rotate(5deg); } }
+@keyframes discoButton { 0% { box-shadow: 4px 4px 0 var(--pink), 0 0 0 rgba(215,255,66,0); } 100% { box-shadow: 4px 4px 0 var(--blue), 0 0 22px rgba(215,255,66,.25); } }
+@keyframes discoDot { 0% { opacity: .55; transform: scale(.85); } 100% { opacity: 1; transform: scale(1.35); } }
+@keyframes discoCard { 0% { filter: saturate(1); } 100% { filter: saturate(1.35) brightness(1.08); } }
+@media (max-width: 760px) { .topbar-right { gap: 8px; } .disco-toggle { padding: 7px 8px; font-size: 7px; } .music-dock { width: min(320px, calc(100vw - 20px)); } }
+@media (max-width: 390px) { .live-pill { display: none; } .disco-toggle { font-size: 6px; padding: 7px 6px; } }
+@media (prefers-reduced-motion: reduce) { .disco-lights, body.disco-mode::before, body.disco-mode .hero-art, body.disco-mode .brand-mark, body.disco-mode .button-primary, body.disco-mode .live-pill i, body.disco-mode .countdown-live i, body.disco-mode .note-card { animation: none !important; } .disco-lights { opacity: .25; } }
