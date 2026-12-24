@@ -106,18 +106,75 @@ function startHype() {
   hypeTimer = setInterval(showHype, 11500 + Math.floor(Math.random() * 5500));
 }
 
-// Entry gate + local MP3 player. Browsers require a real user gesture before audible playback.
+// Entry gate + local audio player. The project includes an original rave demo;
+// an authorized assets/gsn.mp3 file takes priority and is played without YouTube.
 const entryOverlay = $("#entry-overlay");
 const musicDock = $("#music-dock");
 const partyAudio = $("#party-audio");
 const musicNowTitle = $("#music-now-title");
 const musicStatus = $("#music-status");
 const gsnAudioUrl = "./assets/gsn.mp3";
-partyAudio.src = gsnAudioUrl;
-partyAudio.addEventListener("playing", () => { musicStatus.textContent = "СЕЙЧАС ИГРАЕТ · ГРОМКОСТЬ МОЖНО МЕНЯТЬ В ПЛЕЕРЕ"; });
-partyAudio.addEventListener("pause", () => { if (!partyAudio.ended) musicStatus.textContent = "ПАУЗА · НАЖМИ PLAY, ЧТОБЫ ПРОДОЛЖИТЬ"; });
+const raveDemoUrl = "./assets/plaza-rave-demo.mp3";
+let audioAttempt = 0;
+let pendingAudioFallback = null;
+let localAudioObjectUrl = null;
+
+partyAudio.loop = true;
+partyAudio.preload = "auto";
+
+function startAudioSource(src, title, status, fallback = null) {
+  const attempt = ++audioAttempt;
+  pendingAudioFallback = fallback;
+  partyAudio.pause();
+  partyAudio.src = src;
+  partyAudio.load();
+  musicNowTitle.textContent = title;
+  musicStatus.textContent = status;
+  musicDock.hidden = false;
+
+  try {
+    const playResult = partyAudio.play();
+    if (playResult && typeof playResult.catch === "function") {
+      playResult.catch((error) => {
+        if (attempt !== audioAttempt) return;
+        console.warn("Не удалось запустить аудио:", error);
+        if (fallback) {
+          startAudioSource(fallback.src, fallback.title, fallback.status, null);
+        } else {
+          musicStatus.textContent = "БРАУЗЕР НЕ ЗАПУСТИЛ ЗВУК. Нажми PLAY в плеере и проверь громкость устройства.";
+        }
+      });
+    }
+  } catch (error) {
+    console.warn("Ошибка аудиоплеера:", error);
+    if (attempt === audioAttempt && fallback) {
+      startAudioSource(fallback.src, fallback.title, fallback.status, null);
+    } else {
+      musicStatus.textContent = "НЕ УДАЛОСЬ ЗАПУСТИТЬ АУДИО. Нажми PLAY в плеере.";
+    }
+  }
+}
+
+partyAudio.addEventListener("playing", () => {
+  pendingAudioFallback = null;
+  if (!musicStatus.textContent.startsWith("ГСН MP3 не найден")) {
+    musicStatus.textContent = "СЕЙЧАС ИГРАЕТ · ГРОМКОСТЬ И ПАУЗА — В ПЛЕЕРЕ НИЖЕ";
+  }
+});
+partyAudio.addEventListener("pause", () => {
+  if (!partyAudio.ended && !partyAudio.error) musicStatus.textContent = "ПАУЗА · НАЖМИ PLAY, ЧТОБЫ ПРОДОЛЖИТЬ";
+});
 partyAudio.addEventListener("ended", () => { musicStatus.textContent = "ТРЕК ЗАКОНЧИЛСЯ"; });
-partyAudio.addEventListener("error", () => { musicStatus.textContent = "MP3 НЕ НАЙДЕН. Добавь файл assets/gsn.mp3 в папку проекта и перезалей сайт."; });
+partyAudio.addEventListener("error", () => {
+  const fallback = pendingAudioFallback;
+  pendingAudioFallback = null;
+  if (fallback) {
+    startAudioSource(fallback.src, fallback.title, fallback.status, null);
+  } else {
+    musicStatus.textContent = "АУДИОФАЙЛ НЕ УДАЛОСЬ ПРОЧИТАТЬ. Проверь MP3 или выбери другой через МОЙ MP3.";
+  }
+});
+
 const vrednoSearchUrl = "https://www.youtube.com/results?search_query=MADK1D+%D0%92%D1%80%D0%B5%D0%B4%D0%BD%D0%BE";
 let partyPhotoTimer = null;
 const partyPhotos = [
@@ -161,6 +218,8 @@ function startPartyVisuals() {
 }
 
 function stopMusic() {
+  audioAttempt++;
+  pendingAudioFallback = null;
   partyAudio.pause();
   try { partyAudio.currentTime = 0; } catch (_) { /* metadata may not be loaded yet */ }
   musicDock.hidden = true;
@@ -169,17 +228,20 @@ function stopMusic() {
 
 function playTrack(track) {
   if (track === "gsn") {
-    musicNowTitle.textContent = "ГСН — Я РОССИЙСКИЙ СПЕЦНАЗ";
     musicDock.hidden = false;
     $$('[data-track]').forEach((button) => button.classList.toggle("is-playing", button.dataset.track === "gsn"));
-    musicStatus.textContent = "ПОДКЛЮЧАЮ MP3…";
-    partyAudio.play().catch((error) => {
-      console.warn("MP3 не удалось запустить:", error);
-      musicStatus.textContent = "Не удалось запустить MP3. Проверь файл assets/gsn.mp3 и нажми PLAY в плеере.";
-    });
+    startAudioSource(
+      gsnAudioUrl,
+      "ГСН — Я РОССИЙСКИЙ СПЕЦНАЗ",
+      "ИЩУ assets/gsn.mp3…",
+      {
+        src: raveDemoUrl,
+        title: "PLAZA RAVE — ORIGINAL DEMO",
+        status: "ГСН MP3 не найден — включён встроенный оригинальный PLAZA RAVE DEMO. Добавь свой файл assets/gsn.mp3, чтобы заменить демо."
+      }
+    );
     return;
   }
-  // No reliable official embeddable version of MADK1D's "Вредно" was confirmed.
   stopMusic();
   const opened = window.open(vrednoSearchUrl, "_blank");
   if (opened) opened.opener = null;
@@ -189,6 +251,23 @@ function playTrack(track) {
   $("#hype-tag").textContent = "TRACK SEARCH";
   $("#hype-message").textContent = opened ? "ОТКРЫЛ ПОИСК ВРЕДНО — MADK1D В НОВОЙ ВКЛАДКЕ." : "БРАУЗЕР ЗАБЛОКИРОВАЛ ВКЛАДКУ — НАЖМИ НА ТРЕК ЕЩЁ РАЗ.";
 }
+
+// A visitor can audition an MP3 from their own device. This object URL is local
+// to the current browser tab; for all guests, place the licensed file in assets/.
+const musicFileInput = $("#music-file-input");
+$("#music-upload-open").addEventListener("click", () => musicFileInput.click());
+musicFileInput.addEventListener("change", () => {
+  const file = musicFileInput.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("audio/")) {
+    musicStatus.textContent = "ВЫБЕРИ АУДИОФАЙЛ MP3.";
+    return;
+  }
+  if (localAudioObjectUrl) URL.revokeObjectURL(localAudioObjectUrl);
+  localAudioObjectUrl = URL.createObjectURL(file);
+  $$('[data-track]').forEach((button) => button.classList.remove("is-playing"));
+  startAudioSource(localAudioObjectUrl, file.name, "ИГРАЕТ ФАЙЛ С ЭТОГО УСТРОЙСТВА · ДРУГИМ ГОСТЯМ ОН НЕ ДОСТУПЕН", null);
+});
 
 function setDiscoMode(enabled) {
   document.body.classList.toggle("disco-mode", enabled);

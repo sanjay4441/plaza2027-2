@@ -1,11 +1,7 @@
-Сгенерированные локальные изображения для случайных party-карточек:
-- party-crowd.webp — компания на танцполе
-- disco-ball.webp — диско-шар и цветные огни
-- fireworks.webp — новогодний салют
-- dance-floor.webp — вечеринка в движении
+PLAZA PARTY assets
 
-Музыка:
-- Положи легально полученный MP3-файл трека ГСН в эту папку с точным именем gsn.mp3.
-- Путь должен получиться: assets/gsn.mp3
-- Этот MP3 будет воспроизводиться встроенным HTML5-плеером без YouTube и авторизации.
-- Сам аудиофайл в архив не включён: используй свою копию, на которую у тебя есть право распространять/публиковать.
+- disco-ball.webp, fireworks.webp, dance-floor.webp, party-crowd.webp: party visuals
+- plaza-rave-demo.mp3: original instrumental rave demo included with the project
+- gsn.mp3: optional track supplied by the site owner, only if you have the right to publish it
+
+Place an optional GSN audio file here as gsn.mp3. The player tries it first and falls back to plaza-rave-demo.mp3 if it is missing or unreadable.

@@ -404,3 +404,81 @@ body.disco-mode .note-card:nth-child(even) { animation: discoCard 6s ease-in-out
 @media (max-width: 760px) { .topbar-right { gap: 8px; } .disco-toggle { padding: 7px 8px; font-size: 7px; } .music-dock { width: min(320px, calc(100vw - 20px)); } }
 @media (max-width: 390px) { .live-pill { display: none; } .disco-toggle { font-size: 6px; padding: 7px 6px; } }
 @media (prefers-reduced-motion: reduce) { .disco-lights, body.disco-mode::before, body.disco-mode .hero-art, body.disco-mode .brand-mark, body.disco-mode .button-primary, body.disco-mode .live-pill i, body.disco-mode .countdown-live i, body.disco-mode .note-card { animation: none !important; } .disco-lights { opacity: .25; } }
+
+
+/* PLAZA RAVE: immersive moving lasers, color sweeps and neon glow. */
+.rave-lasers {
+  position: fixed;
+  inset: -10%;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  transition: opacity .65s ease;
+}
+.rave-lasers::before,
+.rave-lasers::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+}
+.rave-lasers::before {
+  background: repeating-conic-gradient(from 7deg at 50% 50%,
+    transparent 0deg 7deg,
+    rgba(255, 40, 155, .17) 7.4deg 8.2deg,
+    transparent 8.7deg 17deg,
+    rgba(50, 220, 255, .16) 17.4deg 18.1deg,
+    transparent 18.6deg 27deg,
+    rgba(215, 255, 66, .10) 27.3deg 27.8deg,
+    transparent 28.4deg 36deg);
+  animation: raveLaserSpin 28s linear infinite;
+}
+.rave-lasers::after {
+  inset: -45% -20%;
+  background: linear-gradient(108deg,
+    transparent 35%, rgba(255, 40, 155, .0) 41%, rgba(255, 40, 155, .24) 43%, transparent 45%,
+    transparent 55%, rgba(60, 220, 255, .0) 61%, rgba(60, 220, 255, .23) 63%, transparent 65%);
+  filter: blur(7px);
+  transform: translateX(-20%) rotate(-12deg);
+  animation: raveLaserSweep 8.5s ease-in-out infinite alternate;
+}
+body.disco-mode .rave-lasers { opacity: .42; }
+.topbar, main, .footer { position: relative; z-index: 1; }
+body.disco-mode .disco-lights::before { opacity: .36; animation-duration: 5.4s; }
+body.disco-mode .disco-lights::after { opacity: .32; animation-duration: 6.8s; }
+body.disco-mode::before { animation: raveColorRide 9s ease-in-out infinite alternate; }
+body.disco-mode .hero-art { animation: ravePoster 3.8s ease-in-out infinite alternate; }
+body.disco-mode .hero h1 { animation: raveTextGlow 4.5s ease-in-out infinite alternate; }
+body.disco-mode .ticker { box-shadow: 0 0 30px rgba(215,255,66,.2), 0 0 65px rgba(255,59,157,.12); }
+body.disco-mode .button-primary { animation: discoButton 2.2s ease-in-out infinite alternate; }
+body.disco-mode .brand-mark { animation-duration: 2.6s; }
+body.disco-mode .note-card { filter: saturate(1.25); }
+.music-dock-actions { display: flex; align-items: center; gap: 6px; }
+.music-dock-foot .music-dock-actions button:first-child { color: var(--acid); border-color: rgba(215,255,66,.55); }
+.music-dock-foot .music-dock-actions button:last-child { color: var(--pink); }
+@keyframes raveLaserSpin { to { transform: rotate(360deg); } }
+@keyframes raveLaserSweep { 0% { transform: translateX(-22%) rotate(-12deg); opacity: .48; } 100% { transform: translateX(22%) rotate(12deg); opacity: .95; } }
+@keyframes raveColorRide {
+  0% { background-color: #09090d; filter: hue-rotate(-18deg) saturate(1); }
+  50% { background-color: #10091b; filter: hue-rotate(35deg) saturate(1.18); }
+  100% { background-color: #080d18; filter: hue-rotate(95deg) saturate(1.28); }
+}
+@keyframes ravePoster {
+  0% { box-shadow: 8px 8px 0 rgba(112,220,255,.32), 0 0 22px rgba(255,59,157,.22); }
+  100% { box-shadow: 16px 16px 0 rgba(255,59,157,.42), 0 0 58px rgba(112,220,255,.48); }
+}
+@keyframes raveTextGlow {
+  0% { text-shadow: 0 0 8px rgba(255,59,157,.05); filter: hue-rotate(0deg); }
+  100% { text-shadow: 0 0 18px rgba(255,59,157,.28), 0 0 38px rgba(112,220,255,.18); filter: hue-rotate(25deg); }
+}
+@media (max-width: 760px) {
+  .rave-lasers::before { opacity: .72; }
+  .music-dock-foot { align-items: center; }
+  .music-dock-foot > span { max-width: 92px; line-height: 1.5; }
+  .music-dock-actions button { padding: 5px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rave-lasers::before, .rave-lasers::after { animation: none !important; }
+  body.disco-mode::before, body.disco-mode .hero-art, body.disco-mode .hero h1 { animation: none !important; }
+}

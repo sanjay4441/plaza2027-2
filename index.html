@@ -16,6 +16,7 @@
   <div class="noise" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
   <div class="disco-lights" aria-hidden="true"></div>
+  <div class="rave-lasers" aria-hidden="true"></div>
 
   <div class="entry-overlay" id="entry-overlay" role="dialog" aria-modal="true" aria-labelledby="entry-title">
     <div class="entry-card">
@@ -25,7 +26,7 @@
       <h2 id="entry-title">PLAZA<br><em>PARTY.</em></h2>
       <div class="entry-year">NEW ERA / 2027</div>
       <p class="entry-copy">Нажми, чтобы войти на тусу. После первого нажатия браузер разрешит запуск музыки.</p>
-      <button class="button button-primary entry-button" id="enter-party" type="button">ВОЙТИ И ВКЛЮЧИТЬ ГСН <span>↗</span></button>
+      <button class="button button-primary entry-button" id="enter-party" type="button">ВОЙТИ И ВКЛЮЧИТЬ МУЗЫКУ <span>↗</span></button>
       <button class="entry-muted" id="enter-muted" type="button">ЗАЙТИ БЕЗ МУЗЫКИ</button>
       <div class="entry-foot">ONE NIGHT · ONE CREW · ONE STORY</div>
     </div>
@@ -116,16 +117,16 @@
         <div class="music-copy">
           <span class="music-label"><i></i> SOUND ON, WORLD OFF</span>
           <h2>ЧТО СТАВИМ<br><em>НА РЕПИТ?</em></h2>
-          <p>Для ГСН используется обычный MP3-плеер: без YouTube, входа и сторонних окон. Положи свой легально полученный файл в <code>assets/gsn.mp3</code> — и он будет играть прямо здесь.</p>
+          <p>Никакого YouTube: встроенный MP3-плеер. В архив уже добавлен оригинальный PLAZA RAVE DEMO — он включится сразу. Свой файл ГСН можно добавить как <code>assets/gsn.mp3</code>.</p>
         </div>
         <div class="track-list">
           <button class="track" type="button" data-track="vredno">
             <span class="track-play">↗</span><span class="track-info"><b>ВРЕДНО</b><small>MADK1D · ОТКРЫТЬ ПОИСК</small></span><span class="track-tag">01</span><span class="track-arrow">↗</span>
           </button>
           <button class="track" type="button" data-track="gsn">
-            <span class="track-play">▶</span><span class="track-info"><b>Я РОССИЙСКИЙ СПЕЦНАЗ</b><small>ГСН · ЛОКАЛЬНЫЙ MP3</small></span><span class="track-tag">02</span><span class="track-arrow">✳</span>
+            <span class="track-play">▶</span><span class="track-info"><b>Я РОССИЙСКИЙ СПЕЦНАЗ</b><small>ГСН MP3 · ЕСЛИ НЕТ — PLAZA RAVE DEMO</small></span><span class="track-tag">02</span><span class="track-arrow">✳</span>
           </button>
-          <div class="track-hint">Файл для плеера: <b>assets/gsn.mp3</b>. Музыка стартует после нажатия на вход; громкость и пауза — в плеере ниже.</div>
+          <div class="track-hint">Оригинальный рейв уже внутри проекта. Чтобы поставить ГСН, добавь свой MP3: <b>assets/gsn.mp3</b>.</div>
         </div>
       </div>
     </section>
@@ -226,9 +227,10 @@
 
   <aside class="music-dock" id="music-dock" hidden aria-label="Музыкальный плеер">
     <div class="music-dock-head"><div><small>NOW PLAYING · LOCAL MP3</small><b id="music-now-title">ГСН — Я РОССИЙСКИЙ СПЕЦНАЗ</b></div><button class="dock-close" id="music-dock-close" type="button" aria-label="Свернуть плеер">×</button></div>
-    <audio id="party-audio" class="party-audio" controls preload="none" playsinline>Ваш браузер не поддерживает аудиоплеер.</audio>
-    <p class="music-status" id="music-status" role="status">Положи MP3-файл в папку assets под именем gsn.mp3.</p>
-    <div class="music-dock-foot"><span>PLAZA PARTY SOUND SYSTEM</span><button id="music-stop" type="button">ОСТАНОВИТЬ</button></div>
+    <audio id="party-audio" class="party-audio" controls preload="auto" playsinline loop>Ваш браузер не поддерживает аудиоплеер.</audio>
+    <p class="music-status" id="music-status" role="status">В архив уже добавлен оригинальный PLAZA RAVE DEMO.</p>
+    <input id="music-file-input" type="file" accept="audio/mpeg,.mp3,audio/*" hidden>
+    <div class="music-dock-foot"><span>PLAZA PARTY SOUND SYSTEM</span><div class="music-dock-actions"><button id="music-upload-open" type="button">МОЙ MP3</button><button id="music-stop" type="button">СТОП</button></div></div>
   </aside>
 
   <div class="hype-toast" id="hype-toast" aria-live="polite"><span class="hype-emoji" id="hype-emoji">✳</span><span><small id="hype-tag">SYSTEM ALERT</small><b id="hype-message">КТО-ТО УЖЕ В СПИСКЕ.</b></span></div>
